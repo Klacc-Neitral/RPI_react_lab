@@ -1,4 +1,18 @@
-function FavoritesCard() {
+import { useState } from "react";
+import { AppRoute } from "../../const";
+import { Link } from "react-router-dom";
+
+type FavoritesCardProps = {
+    id: string;
+    title: string;
+    type: string;
+    price: number;
+    isPremium: boolean;
+    previewImage: string;
+    rating: number;
+}
+
+function FavoritesCard({ id, title, type, price, previewImage, isPremium, rating }: FavoritesCardProps) {
     return (
         <article className="favorites__card place-card">
             <div className="place-card__mark">
