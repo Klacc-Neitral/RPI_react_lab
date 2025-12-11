@@ -1,0 +1,31 @@
+/* СБРОС */
+.reviews__rating-form {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+}
+
+.form__rating-input {
+  display: none;
+}
+
+.reviews__rating-label svg {
+  width: 20px;
+  height: 20px;
+  fill: #000000; /* обычная невыбранная звезда */
+  cursor: pointer;
+}
+
+.reviews__rating-input:checked + .reviews__rating-label svg {
+  fill: #ffb400; /* выбранная звезда */
+}
+
+.reviews__rating-label:hover svg,
+.reviews__rating-label:hover ~ .reviews__rating-label svg {
+  fill: #ffcc66; /* ховер */
+}
+
+/* Если уже выбрано, ховер должен тоже работать */
+.form__rating-input:checked ~ .reviews__rating-label svg {
+  fill: #ff9000;
+}

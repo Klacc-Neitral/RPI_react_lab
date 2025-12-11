@@ -10,21 +10,37 @@ type CitiesCardProps = {
     isPremium: boolean;
     previewImage: string;
     rating: number;
+    classNamePrefix?: string;
+    imageWidth?: number;
+    imageHeight?: number;
 }
 
-function CitiesCard({ id, title, type, price, previewImage, isPremium, rating }: CitiesCardProps) {
+function CitiesCard({
+    id,
+    title,
+    type,
+    price,
+    previewImage,
+    isPremium,
+    rating,
+    classNamePrefix = "cities",
+    imageWidth = 260,
+    imageHeight = 200
+}: CitiesCardProps) {
     const ratingPercent = Math.round(rating * 20);
     const [, setOfferId] = useState('');
+    const cardClass = `${classNamePrefix}__card place-card`;
+    const imageWrapperClass = `${classNamePrefix}__image-wrapper place-card__image-wrapper`;
     return (
-        <article className="cities__card place-card" onMouseOver={() => setOfferId(id)} onMouseOut={() => setOfferId('')}>
+        <article className={cardClass} onMouseOver={() => setOfferId(id)} onMouseOut={() => setOfferId('')}>
             {isPremium && (
                 <div className="place-card__mark">
                     <span>Premium</span>
                 </div>
             )}
-            <div className="cities__image-wrapper place-card__image-wrapper">
+            <div className={imageWrapperClass}>
                 <Link to={`${AppRoute.Offer}/${id}`}>
-                    <img className="place-card__image" src={previewImage} width="260" height="200" alt="Place image" />
+                    <img className="place-card__image" src={previewImage} width={imageWidth} height={imageHeight} alt="Place image" />
                 </Link>
             </div>
             <div className="place-card__info">

@@ -1,25 +1,63 @@
-import React from "react";
-import { NearPlacesCard } from "../../components/near-places-card/near-places-card";
+import React, { useState } from "react";
 import { Logo } from "../../components/logo/logo";
 import { FullOffer } from "../../types/offer";
 import { useParams } from "react-router-dom";
 import { NotFoundPage } from "../not-found-page/not-found-page";
 import { ReviewsForm } from "../../components/reviews-form/reviews-form";
+import { ReviewsList } from "../../components/reviews-list/reviews-list";
+import { Review } from "../../types/review";
+import Map from "../../components/map/map";
+import { NearPlacesCardList } from "../../components/near-places-card-list/near-places-card-list";
 
 type OfferProps = {
     offers: FullOffer[];
+    reviews: Review[];
 };
 
-function OfferPage({ offers }: OfferProps) {
+function OfferPage({ offers, reviews }: OfferProps) {
     const { id } = useParams();
     const offer = offers.find((o) => o.id === id);
-
+    const [userReviews, setUserReviews] = useState<Review[]>([]);
 
     if (!offer) {
         return <NotFoundPage />
     }
 
     const ratingPercent = Math.round(offer.rating * 20);
+    const initialReviews = reviews.filter((review) => review.offerId === offer.id);
+    const offerReviews = [...initialReviews, ...userReviews];
+
+    const handleReviewAdd = (review: Review) => {
+        setUserReviews((prev) => [...prev, review]);
+    };
+
+    const cityLocation = offer.city.location;
+    const city = {
+        lat: cityLocation.latitude,
+        lng: cityLocation.longitude,
+        zoom: cityLocation.zoom + 1,
+    };
+
+    const nearbyOffers = offers
+        .filter((item) => item.id !== offer.id && item.city.name === offer.city.name)
+        .slice(0, 3);
+
+    const nearbyPoints = nearbyOffers.map((item) => ({
+        id: item.id,
+        title: item.title,
+        lat: item.location.latitude,
+        lng: item.location.longitude,
+    }));
+
+    const nearbyCards = nearbyOffers.map((item) => ({
+        id: item.id,
+        title: item.title,
+        type: item.type,
+        price: item.price,
+        isPremium: item.isPremium,
+        rating: item.rating,
+        previewImage: item.images[0] ?? "/img/apartment-01.jpg",
+    }));
 
     
     return (
@@ -131,58 +169,21 @@ function OfferPage({ offers }: OfferProps) {
                             </div>
 
                             <section className="offer__reviews reviews">
-                                <h2 className="reviews__title">
-                                    Reviews &middot; <span className="reviews__amount">1</span>
-                                </h2>
-                                <ul className="reviews__list">
-                                    <li className="reviews__item">
-                                        <div className="reviews__user user">
-                                            <div className="reviews__avatar-wrapper user__avatar-wrapper">
-                                                <img
-                                                    className="reviews__avatar user__avatar"
-                                                    src="/img/avatar-max.jpg"
-                                                    width="54"
-                                                    height="54"
-                                                    alt="Reviews avatar"
-                                                />
-                                            </div>
-                                            <span className="reviews__user-name">Max</span>
-                                        </div>
-                                        <div className="reviews__info">
-                                            <div className="reviews__rating rating">
-                                                <div className="reviews__stars rating__stars">
-                                                    <span style={{ width: "80%" }}></span>
-                                                    <span className="visually-hidden">Rating</span>
-                                                </div>
-                                            </div>
-                                            <p className="reviews__text">
-                                                A quiet cozy and picturesque that hides behind a river.
-                                            </p>
-                                            <time
-                                                className="reviews__time"
-                                                dateTime="2019-04-24"
-                                            >
-                                                April 2019
-                                            </time>
-                                        </div>
-                                    </li>
-                                </ul>
-                                <ReviewsForm/>
+                                <ReviewsList reviews={offerReviews} />
+                                <ReviewsForm offerId={offer.id} onReviewAdd={handleReviewAdd} />
                             </section>
                         </div>
                     </div>
 
-                    <section className="offer__map map"></section>
+                    <section className="offer__map map">
+                        <Map city={city} points={nearbyPoints} className="offer__map" style={{ width: "80%", margin: "0 auto" }} />
+                    </section>
                 </section>
 
                 <div className="container">
                     <section className="near-places places">
                         <h2 className="near-places__title">Other places in the neighbourhood</h2>
-                        <div className="near-places__list places__list">
-                            <NearPlacesCard />
-                            <NearPlacesCard />
-                            <NearPlacesCard />
-                        </div>
+                        <NearPlacesCardList offers={nearbyCards} />
                     </section>
                 </div>
             </main>
