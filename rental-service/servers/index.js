@@ -1,6 +1,6 @@
 import express from 'express';
 import * as dotenv from 'dotenv';
-import sequelize from '../servers/config/database.js';
+import sequelize from './config/database.js';
 import cors from 'cors';
 import router from './routes/index.js';
 import errorMiddleware from './middleware/ErrorHandlingMiddleware.js';

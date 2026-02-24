@@ -1,7 +1,7 @@
 import { Offer } from '../models/offer.js';
 import { User } from '../models/user.js';
 import ApiError from '../error/ApiError.js';
-import { adaptFullOfferToClient } from '../adapters/offerAdapter.js';
+import { adaptOfferToClient } from '../adapters/offerAdapter.js';
 
 async function getFullOffer(req, res, next) {
   try {
@@ -105,7 +105,40 @@ export async function createOffer(req, res, next) {
  }
 }
 
+const getFavoriteOffers = async (req, res, next) => {
+  try {
+    const offers = await Offer.findAll({
+      where: { isFavorite: true }
+    });
+
+    const adaptedOffers = offers.map(adaptOfferToClient);
+
+    return res.json(adaptedOffers);
+  } catch (error) {
+    console.error(error);
+    return next(ApiError.internal('Ошибка при получении избранных предложений'));
+  }
+};
+
+const toggleFavorite = async (req, res, next) => {
+  try {
+    const { offerId, status } = req.params;
+
+    const offer = await Offer.findByPk(offerId);
+    if (!offer) {
+      return next(ApiError.notFound('Предложение не найдено'));
+    }
+
+    offer.isFavorite = status === '1';
+    await offer.save();
+
+    res.json(offer);
+  } catch (error) {
+    next(ApiError.internal('Ошибка при обновлении статуса избранного'));
+  }
+};
 
 
-export {getAllOffers};
+
+export {getAllOffers, getFavoriteOffers, toggleFavorite};
 

@@ -34,5 +34,4 @@ Review.init({
 Review.belongsTo(User, { as: 'author', foreignKey: { allowNull: false } });
 Review.belongsTo(Offer, { foreignKey: { allowNull: false } });
 
-
-export {Review};
+export { Review }
