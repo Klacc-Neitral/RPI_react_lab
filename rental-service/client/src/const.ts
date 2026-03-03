@@ -11,11 +11,17 @@ const AppRoute = {
     Offer : '/offer/:id',
 } as const
 
+export const APIRoute = {
+  Offers: '/offers',
+  Login: '/login',
+  Logout: '/logout',
+} as const;
+
 const AuthorizationStatus = {
     Auth: 'AUTH',
     NoAuth: 'NO_AUTH',
     Unknown: 'UNKNOWN',
-}
+} as const;
 
 const CITIES_LOCATION: CityOffer[] = [
     {
@@ -75,4 +81,6 @@ const SortOffersType = {
     TopRated: 'Top rated first'
 }
 
-export { Setting, AppRoute, AuthorizationStatus, CITIES_LOCATION, SortOffersType};
+const TIMEOUT_SHOW_ERROR = 2000;
+
+export { Setting, AppRoute, AuthorizationStatus, CITIES_LOCATION, SortOffersType, TIMEOUT_SHOW_ERROR};

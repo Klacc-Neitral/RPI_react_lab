@@ -1,21 +1,23 @@
-import { Navigate } from "react-router-dom";
-import { PropsWithChildren } from "react";
-import { AppRoute, AuthorizationStatus } from "../../const";
 
-type AuthorizationStatusEnum = typeof AuthorizationStatus[keyof typeof AuthorizationStatus];
+import { Navigate, Outlet } from 'react-router-dom';
+import { AppRoute, AuthorizationStatus } from '../../const';
 
+type AuthorizationStatusType =
+  typeof AuthorizationStatus[keyof typeof AuthorizationStatus];
 type PrivateRouteProps = {
-    authorizationStatus: AuthorizationStatusEnum;
+  authorizationStatus: AuthorizationStatusType;
+};
+
+export function PrivateRoute({ authorizationStatus }: PrivateRouteProps) {
+  if (authorizationStatus === AuthorizationStatus.Unknown) {
+
+    return null; 
+  }
+
+  if (authorizationStatus !== AuthorizationStatus.Auth) {
+    return <Navigate to={AppRoute.Login} replace />;
+  }
+
+
+  return <Outlet />;
 }
-
-function PrivateRoute(props: PropsWithChildren<PrivateRouteProps>) {
-    const { authorizationStatus, children } = props;
-
-    return (
-        authorizationStatus === AuthorizationStatus.Auth
-            ? children
-            : <Navigate to={AppRoute.Login} />
-    );
-}
-
-export { PrivateRoute };
