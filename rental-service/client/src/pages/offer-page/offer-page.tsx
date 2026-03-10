@@ -1,34 +1,85 @@
-import React, { useState } from "react";
+import React, { useEffect } from "react";
 import { Logo } from "../../components/logo/logo";
-import { FullOffer } from "../../types/offer";
+import { HeaderUserName } from "../../components/header_user-name/header_user-name";
+import { useAppDispatch, useAppSelector } from "../../hooks";
+import { getFavoritesLength } from "../../utils";
 import { useParams } from "react-router-dom";
 import { NotFoundPage } from "../not-found-page/not-found-page";
 import { ReviewsForm } from "../../components/reviews-form/reviews-form";
 import { ReviewsList } from "../../components/reviews-list/reviews-list";
-import { Review } from "../../types/review";
 import Map from "../../components/map/map";
 import { NearPlacesCardList } from "../../components/near-places-card-list/near-places-card-list";
+import LoadingPage from "../../components/spinner/spinner";
+import { AppRoute, AuthorizationStatus } from "../../const";
+import { Navigate, useNavigate } from "react-router-dom";
+import {
+    getAuthorizationStatus,
+    getCurrentOffer,
+    getCurrentOfferComments,
+    getIsCurrentOfferCommentsLoading,
+    getIsCurrentOfferLoading,
+    getIsCurrentOfferNotFound,
+    getUserData
+} from "../../store/selectors";
+import { fetchOfferByIdAction, fetchOfferCommentsAction, logoutAction, toggleFavoriteOfferAction } from "../../store/api-action";
 
-type OfferProps = {
-    offers: FullOffer[];
-    reviews: Review[];
-};
-
-function OfferPage({ offers, reviews }: OfferProps) {
+function OfferPage() {
     const { id } = useParams();
-    const offer = offers.find((o) => o.id === id);
-    const [userReviews, setUserReviews] = useState<Review[]>([]);
+    const dispatch = useAppDispatch();
+    const navigate = useNavigate();
+
+    const offer = useAppSelector(getCurrentOffer);
+    const isOfferLoading = useAppSelector(getIsCurrentOfferLoading);
+    const offerComments = useAppSelector(getCurrentOfferComments);
+    const isOfferCommentsLoading = useAppSelector(getIsCurrentOfferCommentsLoading);
+    const isOfferNotFound = useAppSelector(getIsCurrentOfferNotFound);
+
+
+    const authStatus = useAppSelector(getAuthorizationStatus);
+    const user = useAppSelector(getUserData);
+
+    const offersList = useAppSelector((state) => state.offers);
+    const favoriteLength = getFavoritesLength(offersList);
+
+    useEffect(() => {
+        if (!id) {
+            return;
+        }
+
+        dispatch(fetchOfferByIdAction(id));
+        dispatch(fetchOfferCommentsAction(id));
+    }, [dispatch, id]);
+
+    if (!id) {
+        return <Navigate to={AppRoute.NotFound} replace />;
+    }
+
+    if (isOfferLoading || (isOfferCommentsLoading && !offer)) {
+        return <LoadingPage />;
+    }
+
+    if (isOfferNotFound) {
+        return <Navigate to={AppRoute.NotFound} replace />;
+    }
 
     if (!offer) {
-        return <NotFoundPage />
+        return <NotFoundPage />;
     }
 
     const ratingPercent = Math.round(offer.rating * 20);
-    const initialReviews = reviews.filter((review) => review.offerId === offer.id);
-    const offerReviews = [...initialReviews, ...userReviews];
+    const offerReviews = offerComments;
 
-    const handleReviewAdd = (review: Review) => {
-        setUserReviews((prev) => [...prev, review]);
+    const handleSignOutClick = () => {
+        dispatch(logoutAction());
+    };
+
+    const handleOfferBookmarkClick = () => {
+        if (authStatus !== AuthorizationStatus.Auth) {
+            navigate(AppRoute.Login);
+            return;
+        }
+
+        dispatch(toggleFavoriteOfferAction({ offerId: offer.id, status: offer.isFavorite ? 0 : 1 }));
     };
 
     const cityLocation = offer.city.location;
@@ -38,7 +89,7 @@ function OfferPage({ offers, reviews }: OfferProps) {
         zoom: cityLocation.zoom + 1,
     };
 
-    const nearbyOffers = offers
+    const nearbyOffers = offersList
         .filter((item) => item.id !== offer.id && item.city.name === offer.city.name)
         .slice(0, 3);
 
@@ -47,16 +98,6 @@ function OfferPage({ offers, reviews }: OfferProps) {
         title: item.title,
         lat: item.location.latitude,
         lng: item.location.longitude,
-    }));
-
-    const nearbyCards = nearbyOffers.map((item) => ({
-        id: item.id,
-        title: item.title,
-        type: item.type,
-        price: item.price,
-        isPremium: item.isPremium,
-        rating: item.rating,
-        previewImage: item.images[0] ?? "/img/apartment-01.jpg",
     }));
 
     
@@ -70,23 +111,18 @@ function OfferPage({ offers, reviews }: OfferProps) {
                         </div>
                         <nav className="header__nav">
                             <ul className="header__nav-list">
-                                <li className="header__nav-item user">
-                                    <a
-                                        className="header__nav-link header__nav-link--profile"
-                                        href="#"
-                                    >
-                                        <div className="header__avatar-wrapper user__avatar-wrapper"></div>
-                                        <span className="header__user-name user__name">
-                                            Myemail@gmail.com
-                                        </span>
-                                        <span className="header__favorite-count">3</span>
-                                    </a>
-                                </li>
-                                <li className="header__nav-item">
-                                    <a className="header__nav-link" href="#">
-                                        <span className="header__signout">Sign out</span>
-                                    </a>
-                                </li>
+                                <HeaderUserName favoriteCount={favoriteLength} />
+                                {authStatus === AuthorizationStatus.Auth && user && (
+                                    <li className="header__nav-item">
+                                        <button
+                                            className="header__nav-link"
+                                            type="button"
+                                            onClick={handleSignOutClick}
+                                        >
+                                            <span className="header__signout">Sign out</span>
+                                        </button>
+                                    </li>
+                                )}
                             </ul>
                         </nav>
                     </div>
@@ -114,11 +150,15 @@ function OfferPage({ offers, reviews }: OfferProps) {
                             )}
                             <div className="offer__name-wrapper">
                                 <h1 className="offer__name">{offer.title}</h1>
-                                <button className="offer__bookmark-button button" type="button">
+                                <button
+                                    className={`offer__bookmark-button button${offer.isFavorite ? " offer__bookmark-button--active" : ""}`}
+                                    type="button"
+                                    onClick={handleOfferBookmarkClick}
+                                >
                                     <svg className="offer__bookmark-icon" width="31" height="33">
                                         <use xlinkHref="#icon-bookmark"></use>
                                     </svg>
-                                    <span className="visually-hidden">To bookmarks</span>
+                                    <span className="visually-hidden">{offer.isFavorite ? "In bookmarks" : "To bookmarks"}</span>
                                 </button>
                             </div>
                             <div className="offer__rating rating">
@@ -170,7 +210,9 @@ function OfferPage({ offers, reviews }: OfferProps) {
 
                             <section className="offer__reviews reviews">
                                 <ReviewsList reviews={offerReviews} />
-                                <ReviewsForm offerId={offer.id} onReviewAdd={handleReviewAdd} />
+                                {authStatus === AuthorizationStatus.Auth && user && (
+                                    <ReviewsForm offerId={offer.id} />
+                                )}
                             </section>
                         </div>
                     </div>
@@ -183,7 +225,7 @@ function OfferPage({ offers, reviews }: OfferProps) {
                 <div className="container">
                     <section className="near-places places">
                         <h2 className="near-places__title">Other places in the neighbourhood</h2>
-                        <NearPlacesCardList offers={nearbyCards} />
+                        <NearPlacesCardList offersList={nearbyOffers} />
                     </section>
                 </div>
             </main>

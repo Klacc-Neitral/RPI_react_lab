@@ -4,7 +4,7 @@ import { FavoritesPage } from "../../pages/favorites-page/favorites-page";
 import { LoginPage } from "../../pages/login-page/login-page";
 import { OfferPage } from "../../pages/offer-page/offer-page";
 import { NotFoundPage } from "../../pages/not-found-page/not-found-page";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppRoute, AuthorizationStatus } from "../../const";
 import { PrivateRoute } from "../private-route/private-route";
 import { FullOffer, OffersList } from "../../types/offer";
@@ -37,23 +37,25 @@ function App({ rentalOffersCount, offers, offersList, reviews }: AppMainPageProp
 
                 <Route
                     path={`${AppRoute.Offer}/:id`}
-                    element={<OfferPage offers={offers} reviews={reviews} />}
+                    element={<OfferPage />}
                 />
                 <Route
                     path={AppRoute.Login}
                     element={<LoginPage />}
                     />
 
+                <Route path={AppRoute.NotFound} element={<NotFoundPage />} />
+
                 <Route
                     element={<PrivateRoute authorizationStatus={authorizationStatus} />}
                 >
                     <Route
                     path={AppRoute.Favorites}
-                    element={<FavoritesPage offersList={offersList} />}
+                    element={<FavoritesPage />}
                     />
                 </Route>
 
-                <Route path="*" element={<NotFoundPage />} />
+                <Route path="*" element={<Navigate to={AppRoute.NotFound} replace />} />
                 </Routes>
         </BrowserRouter>
     )

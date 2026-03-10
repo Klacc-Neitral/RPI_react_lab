@@ -35,7 +35,7 @@ api.interceptors.request.use(
 
     if (token) {
       config.headers = config.headers || {};
-      config.headers['x-token'] = token;
+      config.headers['Authorization'] = `Bearer ${token}`;
     }
 
     return config;
@@ -44,7 +44,6 @@ api.interceptors.request.use(
     return Promise.reject(error);
   }
 );
-  return api;
 
   api.interceptors.response.use(
   (response) => response,
@@ -57,5 +56,5 @@ api.interceptors.request.use(
   }
 );
 
+  return api;
 };
-

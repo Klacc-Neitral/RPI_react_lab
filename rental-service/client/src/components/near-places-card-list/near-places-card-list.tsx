@@ -1,33 +1,21 @@
-import { CitiesCard } from "../cities-card/cities-card";
+import { OffersList } from "../../types/offer";
+import { PlaceCard } from "../near-places-card/near-places-card";
 
 type NearPlacesCardListProps = {
-    offers: Array<{
-        id: string;
-        title: string;
-        type: string;
-        price: number;
-        isPremium: boolean;
-        rating: number;
-        previewImage: string;
-    }>;
+    offersList: OffersList[];
 };
 
-function NearPlacesCardList({ offers }: NearPlacesCardListProps): JSX.Element {
+function NearPlacesCardList({ offersList }: NearPlacesCardListProps): JSX.Element {
     return (
         <div className="near-places__list places__list">
-            {offers.map((offer) => (
-                <CitiesCard
+            {offersList.map((offer) => (
+                <PlaceCard
                     key={offer.id}
-                    id={offer.id}
-                    title={offer.title}
-                    type={offer.type}
-                    price={offer.price}
-                    isPremium={offer.isPremium}
-                    previewImage={offer.previewImage}
-                    rating={offer.rating}
-                    classNamePrefix="near-places"
-                    imageWidth={260}
-                    imageHeight={200}
+                    {...offer}
+                    cardClassName="near-places__card"
+                    imgWrapperClass="near-places__image-wrapper"
+                    imgWidth={260}
+                    imgHeight={200}
                 />
             ))}
         </div>

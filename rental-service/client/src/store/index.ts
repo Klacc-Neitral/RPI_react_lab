@@ -1,11 +1,8 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { reducer } from "./reducer";
-import axios from "axios";
+import { createAPI } from "../../services/api";
 
-const api = axios.create({
-  baseURL: "http://localhost:5000",
-  timeout: 5000,
-});
+const api = createAPI();
 
 export const store = configureStore({
   reducer,

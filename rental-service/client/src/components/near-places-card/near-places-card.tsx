@@ -1,5 +1,8 @@
-import { Link } from "react-router-dom";
-import { AppRoute } from "../../const";
+import { Link, useNavigate } from "react-router-dom";
+import { AppRoute, AuthorizationStatus } from "../../const";
+import { useAppDispatch, useAppSelector } from "../../hooks";
+import { toggleFavoriteOfferAction } from "../../store/api-action";
+import { getAuthorizationStatus } from "../../store/selectors";
 
 type PlaceCardProps = {
   id: string;
@@ -9,6 +12,7 @@ type PlaceCardProps = {
   isPremium: boolean;
   previewImage: string;
   rating: number;
+  isFavorite: boolean;
 
 
   cardClassName: string;
@@ -28,6 +32,7 @@ function PlaceCard({
   isPremium,
   previewImage,
   rating,
+  isFavorite,
   cardClassName,
   imgWrapperClass,
   imgWidth,
@@ -36,6 +41,18 @@ function PlaceCard({
   onMouseLeave
 }: PlaceCardProps) {
   const ratingPercent = Math.round(rating * 20);
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const authStatus = useAppSelector(getAuthorizationStatus);
+
+  const handleBookmarkClick = () => {
+    if (authStatus !== AuthorizationStatus.Auth) {
+      navigate(AppRoute.Login);
+      return;
+    }
+
+    dispatch(toggleFavoriteOfferAction({ offerId: id, status: isFavorite ? 0 : 1 }));
+  };
 
   return (
     <article
@@ -67,6 +84,16 @@ function PlaceCard({
             <b className="place-card__price-value">€{price}</b>
             <span className="place-card__price-text">/ night</span>
           </div>
+          <button
+            className={`place-card__bookmark-button button${isFavorite ? " place-card__bookmark-button--active" : ""}`}
+            type="button"
+            onClick={handleBookmarkClick}
+          >
+            <svg className="place-card__bookmark-icon" width="18" height="19">
+              <use xlinkHref="#icon-bookmark"></use>
+            </svg>
+            <span className="visually-hidden">{isFavorite ? "In bookmarks" : "To bookmarks"}</span>
+          </button>
         </div>
 
         <div className="place-card__rating rating">

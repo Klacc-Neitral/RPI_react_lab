@@ -1,17 +1,24 @@
 import { useState } from "react";
 import { Logo } from "../../components/logo/logo";
+import { HeaderUserName } from "../../components/header_user-name/header_user-name";
 import { CitiesCardList } from "../../components/citiescardlist/citiescard-list";
 import Map from "../../components/map/map";
-import { useAppSelector } from "../../hooks";
+import { useAppDispatch, useAppSelector } from "../../hooks";
 import { getFavoritesLength, getOffersByCity, sortOffersByType } from "../../utils";
 import { CitiesList } from "../../components/cities-list/cities-list";
 import { SortOffer } from "../../types/sort";
 import { SortOptions } from "../../components/sort-options/sort-options";
-import { Link } from "react-router-dom";
+import { AuthorizationStatus } from "../../const";
+import { getAuthorizationStatus, getUserData } from "../../store/selectors";
+import { logoutAction } from "../../store/api-action";
 
 function MainPage() {
     const [selectedOfferId, setSelectedOfferId] = useState<string | undefined>(undefined);
     const [activeSort, setActiveSort] = useState<SortOffer>('Popular');
+
+    const dispatch = useAppDispatch();
+    const authStatus = useAppSelector(getAuthorizationStatus);
+    const user = useAppSelector(getUserData);
 
     const selectedCity = useAppSelector((state) => state.city);
     const offersList = useAppSelector((state) => state.offers);
@@ -53,6 +60,10 @@ function MainPage() {
         setSelectedOfferId(offerId);
     };
 
+    const handleSignOutClick = () => {
+        dispatch(logoutAction());
+    };
+
     const favoriteLength = getFavoritesLength(offersList);
     return (
         <div className="page page--gray page--main">
@@ -64,18 +75,18 @@ function MainPage() {
                         </div>
                         <nav className="header__nav">
                             <ul className="header__nav-list">
-                               <li className="header__nav-item user">
-                                    <Link className="header__nav-link header__nav-link--profile" to="/favorites">
-                                        <div className="header__avatar-wrapper user__avatar-wrapper"></div>
-                                        <span className="header__user-name user__name">Myemail@gmail.com</span>
-                                        <span className="header__favorite-count">{favoriteLength}</span>
-                                    </Link>
-                                </li>
-                                <li className="header__nav-item">
-                                    <Link className="header__nav-link" to="/">
-                                        <span className="header__signout">Sign out</span>
-                                    </Link>
-                                </li>
+                                <HeaderUserName favoriteCount={favoriteLength} />
+                                {authStatus === AuthorizationStatus.Auth && user && (
+                                    <li className="header__nav-item">
+                                        <button
+                                            className="header__nav-link"
+                                            type="button"
+                                            onClick={handleSignOutClick}
+                                        >
+                                            <span className="header__signout">Sign out</span>
+                                        </button>
+                                    </li>
+                                )}
                             </ul>
                         </nav>
                     </div>

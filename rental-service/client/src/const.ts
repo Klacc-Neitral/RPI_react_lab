@@ -8,11 +8,15 @@ const AppRoute = {
     Main : '/',
     Login : '/login',
     Favorites : '/favorites',
-    Offer : '/offer/:id',
+    Offer : '/offer',
+    NotFound: '/404',
 } as const
 
 export const APIRoute = {
   Offers: '/offers',
+  FavoriteOffers: '/offers/favorite',
+  Favorite: '/favorite',
+  Comments: '/comments',
   Login: '/login',
   Logout: '/logout',
 } as const;

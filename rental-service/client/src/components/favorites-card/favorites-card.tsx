@@ -1,5 +1,8 @@
-import { Link } from "react-router-dom";
-import { AppRoute } from "../../const";
+import { Link, useNavigate } from "react-router-dom";
+import { AppRoute, AuthorizationStatus } from "../../const";
+import { useAppDispatch, useAppSelector } from "../../hooks";
+import { toggleFavoriteOfferAction } from "../../store/api-action";
+import { getAuthorizationStatus } from "../../store/selectors";
 
 type FavoritesCardProps = {
     id: string;
@@ -9,9 +12,23 @@ type FavoritesCardProps = {
     isPremium: boolean;
     previewImage: string;
     rating: number;
+    isFavorite: boolean;
 };
 
-function FavoritesCard({ id, title, type, price, previewImage, isPremium, rating }: FavoritesCardProps) {
+function FavoritesCard({ id, title, type, price, previewImage, isPremium, rating, isFavorite }: FavoritesCardProps) {
+    const dispatch = useAppDispatch();
+    const navigate = useNavigate();
+    const authStatus = useAppSelector(getAuthorizationStatus);
+
+    const handleBookmarkClick = () => {
+        if (authStatus !== AuthorizationStatus.Auth) {
+            navigate(AppRoute.Login);
+            return;
+        }
+
+        dispatch(toggleFavoriteOfferAction({ offerId: id, status: isFavorite ? 0 : 1 }));
+    };
+
     return (
         <article className="favorites__card place-card">
 
@@ -41,11 +58,15 @@ function FavoritesCard({ id, title, type, price, previewImage, isPremium, rating
                         <span className="place-card__price-text">&#47;&nbsp;night</span>
                     </div>
 
-                    <button className="place-card__bookmark-button place-card__bookmark-button--active button" type="button">
+                    <button
+                        className={`place-card__bookmark-button button${isFavorite ? " place-card__bookmark-button--active" : ""}`}
+                        type="button"
+                        onClick={handleBookmarkClick}
+                    >
                         <svg className="place-card__bookmark-icon" width="18" height="19">
-                            <use href="#icon-bookmark"></use>
+                            <use xlinkHref="#icon-bookmark"></use>
                         </svg>
-                        <span className="visually-hidden">In bookmarks</span>
+                        <span className="visually-hidden">{isFavorite ? "In bookmarks" : "To bookmarks"}</span>
                     </button>
                 </div>
 

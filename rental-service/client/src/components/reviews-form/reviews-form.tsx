@@ -5,19 +5,24 @@ import React, {
 } from "react";
 
 import "../../../public/css/reviews-form.css"; 
-import { Review } from "../../types/review";
+import { useAppDispatch, useAppSelector } from "../../hooks";
+import { postOfferCommentAction } from "../../store/api-action";
+import { getIsOfferCommentPosting } from "../../store/selectors";
 
 type ReviewsFormProps = {
   offerId: string;
-  onReviewAdd: (review: Review) => void;
 };
 
-function ReviewsForm({ offerId, onReviewAdd }: ReviewsFormProps) {
+function ReviewsForm({ offerId }: ReviewsFormProps) {
   const [rating, setRating] = useState<number | null>(null);
   const [review, setReview] = useState<string>("");
   const [isSent, setIsSent] = useState<boolean>(false);
+  const [sendError, setSendError] = useState<string | null>(null);
 
-  const isSubmitDisabled = rating === null || review.length < 10;
+  const dispatch = useAppDispatch();
+  const isPosting = useAppSelector(getIsOfferCommentPosting);
+
+  const isSubmitDisabled = isPosting || rating === null || review.length < 10;
 
   const handleRatingChange = (evt: ChangeEvent<HTMLInputElement>) => {
     setRating(Number(evt.target.value));
@@ -27,35 +32,23 @@ function ReviewsForm({ offerId, onReviewAdd }: ReviewsFormProps) {
     setReview(evt.target.value);
   };
 
-  const handleSubmit = (evt: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (evt: FormEvent<HTMLFormElement>) => {
     evt.preventDefault();
 
     if (rating === null) return;
 
-    const newReview: Review = {
-      id: `review-${Date.now()}`,
-      offerId,
-      rating,
-      comment: review,
-      date: new Date().toISOString().split('T')[0],
-      user: {
-        name: "You",
-        avatarUrl: "/img/avatar.svg"
-      }
-    };
+    setSendError(null);
 
-    // Добавляем новый отзыв через callback
-    onReviewAdd(newReview);
+    try {
+      await dispatch(postOfferCommentAction({ offerId, comment: review, rating })).unwrap();
 
-    // Показываем успех
-    setIsSent(true);
-
-    // Сбрасываем форму
-    setRating(null);
-    setReview("");
-
-    // Скрываем сообщение через 2 секунды
-    setTimeout(() => setIsSent(false), 2000);
+      setIsSent(true);
+      setRating(null);
+      setReview("");
+      setTimeout(() => setIsSent(false), 2000);
+    } catch {
+      setSendError("Failed to send review. Please try again.");
+    }
   };
 
   return (
@@ -75,6 +68,12 @@ function ReviewsForm({ offerId, onReviewAdd }: ReviewsFormProps) {
         {isSent && (
           <p className="success-message">
             ✔ Review successfully sent!
+          </p>
+        )}
+
+        {sendError && (
+          <p className="error-message">
+            {sendError}
           </p>
         )}
 

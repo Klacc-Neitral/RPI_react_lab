@@ -1,8 +1,9 @@
 export type UserData = {
-  name: string;
-  avatarUrl: string;
+  id: number;
   isPro: boolean;
   email: string;
+  username: string;
+  avatar: string;
   token: string;
 };
 

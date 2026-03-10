@@ -38,7 +38,7 @@ function SortOptions({ activeSorting, onChange }: SortPlacesProps) {
             <span className="places__sorting-type" tabIndex={0} onClick={typeClickHandler}>
                 {activeSorting}
                 <svg className="places__sorting-arrow" width="7" height="4" style={iconsStyle}>
-                    <use href="#icon-arrow-select"></use>
+                    <use xlinkHref="#icon-arrow-select"></use>
                 </svg>
             </span>
             <ul className={classNames({ 'places__options--opened': isOpen }, 'places__options', 'places__options--custom')}>
