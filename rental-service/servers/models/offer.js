@@ -69,7 +69,7 @@ Offer.init({
     validate: { min: 100, max: 100000 }
   },
   features: {
-    type: DataTypes.ARRAY(DataTypes.ENUM('Breakfast', 'Air conditioning', 'Laptop friendly workspace', 'Baby seat', 'Washer', 'Towels', 'Fridge')),
+    type: DataTypes.ARRAY(DataTypes.ENUM('Breakfast', 'Air conditioning', 'Laptop friendly ', 'Baby seat', 'Washer', 'Towels', 'Fridge')),
     allowNull: false
   },
   commentsCount: {

@@ -9,6 +9,9 @@ import { fileURLToPath } from 'url';
 import { Offer } from './models/offer.js';
 import { User }  from './models/user.js';
 import { Review } from './models/review.js';
+import swaggerUi from 'swagger-ui-express';
+import YAML from 'yamljs';
+
 
 
 
@@ -21,6 +24,8 @@ app.use(express.json());
 app.use('/static', express.static(path.resolve(__dirname,'static')));
 app.use('/',router);
 app.use(errorMiddleware);
+const swaggerDocument = YAML.load('./docs/swagger.yaml');
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 app.get('/',(req, res)=> {
     res.status(200).json({message: 'Ага'})

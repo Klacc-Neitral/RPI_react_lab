@@ -1,7 +1,7 @@
 import { Offer } from '../models/offer.js';
 import { User } from '../models/user.js';
 import ApiError from '../error/ApiError.js';
-import { adaptOfferToClient } from '../adapters/offerAdapter.js';
+import { adaptOfferToClient, adaptFullOfferToClient } from '../adapters/offerAdapter.js';
 
 async function getFullOffer(req, res, next) {
   try {
@@ -20,7 +20,7 @@ async function getFullOffer(req, res, next) {
     });
 
     if (!offer) {
-      return next(ApiError.badRequest('Offer not found'));
+      return next(ApiError.notFound('Offer not found'));
     }
 
     const adapted = adaptFullOfferToClient(offer, offer.author);
@@ -132,7 +132,7 @@ const toggleFavorite = async (req, res, next) => {
     offer.isFavorite = status === '1';
     await offer.save();
 
-    res.json(offer);
+    res.json(adaptOfferToClient(offer));
   } catch (error) {
     next(ApiError.internal('Ошибка при обновлении статуса избранного'));
   }

@@ -1,0 +1,495 @@
+openapi: 3.0.0
+info:
+  title: API сервиса аренды
+  version: 1.0.0
+  description: REST API для предложений по аренде, избранного, комментариев и пользователей
+servers:
+  - url: http://localhost:5000
+
+tags:
+  - name: Сервис
+    description: Служебные методы
+  - name: Пользователи
+    description: Регистрация и авторизация
+  - name: Предложения
+    description: Предложения по аренде и избранное
+  - name: Комментарии
+    description: Комментарии к предложениям (отзывы)
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+    AuthCredentials:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+    RegisterResponse:
+      type: object
+      properties:
+        user:
+          type: object
+          properties:
+            id:
+              type: integer
+            email:
+              type: string
+              format: email
+            username:
+              type: string
+            avatarUrl:
+              type: string
+              nullable: true
+            isPro:
+              type: boolean
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+          format: email
+        username:
+          type: string
+        avatar:
+          type: string
+          nullable: true
+        isPro:
+          type: boolean
+        token:
+          type: string
+    City:
+      type: object
+      properties:
+        name:
+          type: string
+        location:
+          type: object
+          properties:
+            latitude:
+              type: number
+            longitude:
+              type: number
+            zoom:
+              type: integer
+    Location:
+      type: object
+      properties:
+        latitude:
+          type: number
+        longitude:
+          type: number
+        zoom:
+          type: integer
+    OfferPreview:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        type:
+          type: string
+        price:
+          type: integer
+        city:
+          $ref: "#/components/schemas/City"
+        location:
+          $ref: "#/components/schemas/Location"
+        isFavorite:
+          type: boolean
+        isPremium:
+          type: boolean
+        rating:
+          type: number
+        previewImage:
+          type: string
+    FullOffer:
+      allOf:
+        - $ref: "#/components/schemas/OfferPreview"
+        - type: object
+          properties:
+            description:
+              type: string
+            bedrooms:
+              type: integer
+            goods:
+              type: array
+              items:
+                type: string
+            host:
+              type: object
+              properties:
+                name:
+                  type: string
+                avatarUrl:
+                  type: string
+                isPro:
+                  type: boolean
+            images:
+              type: array
+              items:
+                type: string
+            maxAdults:
+              type: integer
+    ReviewUser:
+      type: object
+      properties:
+        name:
+          type: string
+        avatarUrl:
+          type: string
+        isPro:
+          type: boolean
+    Review:
+      type: object
+      properties:
+        id:
+          type: string
+        comment:
+          type: string
+        rating:
+          type: number
+        date:
+          type: string
+          format: date-time
+        user:
+          $ref: "#/components/schemas/ReviewUser"
+
+paths:
+  /:
+    get:
+      summary: Проверка доступности сервера (health check)
+      tags: [Сервис]
+      responses:
+        "200":
+          description: OK
+
+  /register:
+    post:
+      summary: Регистрация нового пользователя
+      tags: [Пользователи]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [email, password, userType, username, avatar]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                userType:
+                  type: string
+                  enum: [normal, pro]
+                username:
+                  type: string
+                avatar:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Пользователь создан
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegisterResponse"
+        "400":
+          description: Ошибка валидации
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /login:
+    post:
+      summary: Вход (получить токен)
+      tags: [Пользователи]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthCredentials"
+            example:
+              email: user@example.com
+              password: secret
+      responses:
+        "200":
+          description: Токен выдан
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "400":
+          description: Неверные учетные данные
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    get:
+      summary: Проверка авторизации (текущий пользователь)
+      tags: [Пользователи]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Данные текущего пользователя
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Не авторизован
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /logout:
+    delete:
+      summary: Выход
+      tags: [Пользователи]
+      responses:
+        "204":
+          description: Нет содержимого
+
+  /offers:
+    get:
+      summary: Получить список предложений
+      tags: [Предложения]
+      responses:
+        "200":
+          description: Список предложений
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OfferPreview"
+    post:
+      summary: Создать новое предложение
+      tags: [Предложения]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [title, description, city, price, rooms, guests, previewImage]
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                publishDate:
+                  type: string
+                  format: date-time
+                city:
+                  type: string
+                  enum: [Paris, Cologne, Brussels, Amsterdam, Hamburg, Dusseldorf]
+                isPremium:
+                  type: boolean
+                isFavorite:
+                  type: boolean
+                rating:
+                  type: number
+                type:
+                  type: string
+                  enum: [apartment, house, room, hotel]
+                rooms:
+                  type: integer
+                guests:
+                  type: integer
+                price:
+                  type: integer
+                features:
+                  type: string
+                  description: Строка с JSON-массивом
+                commentsCount:
+                  type: integer
+                latitude:
+                  type: number
+                longitude:
+                  type: number
+                userId:
+                  type: integer
+                previewImage:
+                  type: string
+                  format: binary
+                photos:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        "201":
+          description: Предложение создано
+        "400":
+          description: Ошибка валидации
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /offers/favorite:
+    get:
+      summary: Получить избранные предложения
+      tags: [Предложения]
+      responses:
+        "200":
+          description: Список избранных предложений
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OfferPreview"
+
+  /offers/{id}:
+    get:
+      summary: Получить детальную информацию по предложению
+      tags: [Предложения]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Данные предложения
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FullOffer"
+        "404":
+          description: Предложение не найдено
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /favorite/{offerId}/{status}:
+    post:
+      summary: Добавить или удалить предложение из избранного
+      tags: [Предложения]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: offerId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: status
+          in: path
+          required: true
+          schema:
+            type: integer
+            enum: [0, 1]
+      responses:
+        "200":
+          description: Обновленное предложение (кратко)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OfferPreview"
+        "401":
+          description: Не авторизован
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Предложение не найдено
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /comments/{offerId}:
+    get:
+      summary: Получить комментарии к предложению
+      tags: [Комментарии]
+      parameters:
+        - name: offerId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Список комментариев
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+    post:
+      summary: Добавить комментарий к предложению
+      tags: [Комментарии]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: offerId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [comment, rating]
+              properties:
+                comment:
+                  type: string
+                rating:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+      responses:
+        "201":
+          description: Комментарий создан
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+        "400":
+          description: Ошибка валидации
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Не авторизован
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"

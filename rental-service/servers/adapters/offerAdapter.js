@@ -25,8 +25,9 @@ const cityCoordinates = {
      },
      location: offer.latitude && offer.longitude ? {
        latitude: offer.latitude,
-       longitude: offer.longitude
-     } : { latitude: 0, longitude: 0 },
+       longitude: offer.longitude,
+       zoom: cityLocation?.zoom ?? 13
+     } : { latitude: 0, longitude: 0, zoom: cityLocation?.zoom ?? 13 },
      isFavorite: offer.isFavorite,
      isPremium: offer.isPremium,
      rating: parseFloat(offer.rating),
@@ -39,11 +40,12 @@ const cityCoordinates = {
   const baseUrl = getBaseUrl();
   const cityLocation = cityCoordinates[offer.city];
 
-  let previewImage = offer.previewImage;
+  const prepareUrl = (url) =>
+    url && !url.startsWith('http') ? `${baseUrl}${url.startsWith('/') ? '' : '/'}${url}` : url;
 
-  if (previewImage && !previewImage.startsWith('http')) {
-    previewImage = `${baseUrl}${previewImage.startsWith('/') ? '' : '/'}${previewImage}`;
-  }
+  const previewImage = prepareUrl(offer.previewImage);
+  const photos = Array.isArray(offer.photos) ? offer.photos.map(prepareUrl) : [];
+  const images = [previewImage, ...photos].filter(Boolean);
 
   return {
     id: String(offer.id),
@@ -57,29 +59,28 @@ const cityCoordinates = {
       location: cityLocation
     },
 
-    location: offer.latitude && offer.longitude
-      ? {
-          latitude: offer.latitude,
-          longitude: offer.longitude
-        }
-      : { latitude: 0, longitude: 0 },
+    location: {
+      latitude: offer.latitude ?? 0,
+      longitude: offer.longitude ?? 0,
+      zoom: cityLocation?.zoom ?? 13
+    },
 
     isFavorite: offer.isFavorite,
     isPremium: offer.isPremium,
     rating: parseFloat(offer.rating),
-    previewImage,
 
-    author: author
+    bedrooms: offer.rooms,
+    goods: offer.features ?? [],
+    host: author
       ? {
-          id: String(author.id),
-          name: author.name,
-          email: author.email,
-          avatarUrl: author.avatarUrl
-            ? `${baseUrl}${author.avatarUrl}`
-            : null,
-          isPro: author.isPro
+          name: author.username,
+          avatarUrl: prepareUrl(author.avatar || ''),
+          isPro: author.userType === 'pro'
         }
-      : null
+      : { name: 'Unknown', avatarUrl: '', isPro: false },
+    images,
+    maxAdults: offer.guests
+
   };
 };
  

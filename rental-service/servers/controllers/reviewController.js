@@ -21,7 +21,15 @@ const addReview = async (req, res, next) => {
       OfferId: offerId
     });
 
-    res.status(201).json(review);
+    const created = await Review.findByPk(review.id, {
+      include: { model: User, as: 'author' },
+    });
+
+    if (!created) {
+      return next(ApiError.internal('Review not found after create'));
+    }
+
+    res.status(201).json(adaptReviewToClient(created));
   } catch (error) {
     console.error(error);
     next(ApiError.badRequest('Ошибка при добавлении комментария'));
