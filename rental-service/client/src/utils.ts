@@ -19,15 +19,16 @@ export function getFavoritesLength(offers: OffersList[]){
 }
 
 export function sortOffersByType(offers: OffersList[], type: SortOffer): OffersList[] {
+    const sortedOffers = offers.slice();
     switch (type) {
         case SortOffersType.PriceToHigh:
-            return offers.sort((a, b) => a.price - b.price);
+            return sortedOffers.sort((a, b) => a.price - b.price);
         case SortOffersType.PriceToLow:
-            return offers.sort((a, b) => b.price - a.price);
+            return sortedOffers.sort((a, b) => b.price - a.price);
         case SortOffersType.TopRated:
-            return offers.sort((a, b) => b.rating - a.rating);
+            return sortedOffers.sort((a, b) => b.rating - a.rating);
         default:
-            return offers;
+            return sortedOffers;
 
     }
 }

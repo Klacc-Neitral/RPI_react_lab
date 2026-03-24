@@ -5,7 +5,7 @@ const LoadingPage: React.FC = () => {
   return (
     <div className="loading-page">
       <div className="spinner" />
-      <p>Загрузка предложений...</p>
+      <p>Loading ...</p>
     </div>
   );
 };
