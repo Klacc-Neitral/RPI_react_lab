@@ -28,6 +28,7 @@ function MainPage() {
         : []) || [];
 
     const rentalOffersCount = selectedCityOffers?.length;
+    const isEmptyOffers = rentalOffersCount === 0;
 
     const defaultCityLocation = { lat: 52.3702, lng: 4.8952, zoom: 19 };
 
@@ -93,7 +94,7 @@ function MainPage() {
                 </div>
             </header>
 
-            <main className="page__main page__main--index">
+            <main className={`page__main page__main--index${isEmptyOffers ? ' page__main--index-empty' : ''}`}>
                 <h1 className="visually-hidden">Cities</h1>
                 <div className="tabs">
                     <section className="locations container">
@@ -101,22 +102,34 @@ function MainPage() {
                     </section>
                 </div>
                 <div className="cities">
-                    <div className="cities__places-container container">
-                        <section className="cities__places places">
-                            <h2 className="visually-hidden">Places</h2>
-                            <SortOptions activeSorting={activeSort} onChange={(newSorting) => setActiveSort(newSorting)} />
-                            <b className="places__found">{rentalOffersCount} places to stay in {selectedCity?.name}</b>
-                            <CitiesCardList
-                                offersList={sortOffersByType(selectedCityOffers, activeSort)}
-                                onListItemHover={handleListItemHover}
-                            />
-                        </section>
-                        <div className="cities__right-section">
-                            <section className="cities__map map">
-                                <Map city={city} points={points} selectedPointId={selectedOfferId} />
+                    {isEmptyOffers ? (
+                        <div className="cities__places-container cities__places-container--empty container">
+                            <section className="cities__no-places">
+                                <div className="cities__status-wrapper tabs__content">
+                                    <b className="cities__status">No places to stay available</b>
+                                    <p className="cities__status-description">We could not find any property available at the moment in {selectedCity?.name}</p>
+                                </div>
                             </section>
+                            <div className="cities__right-section"></div>
                         </div>
-                    </div>
+                    ) : (
+                        <div className="cities__places-container container">
+                            <section className="cities__places places">
+                                <h2 className="visually-hidden">Places</h2>
+                                <SortOptions activeSorting={activeSort} onChange={(newSorting) => setActiveSort(newSorting)} />
+                                <b className="places__found">{rentalOffersCount} places to stay in {selectedCity?.name}</b>
+                                <CitiesCardList
+                                    offersList={sortOffersByType(selectedCityOffers, activeSort)}
+                                    onListItemHover={handleListItemHover}
+                                />
+                            </section>
+                            <div className="cities__right-section">
+                                <section className="cities__map map">
+                                    <Map city={city} points={points} selectedPointId={selectedOfferId} />
+                                </section>
+                            </div>
+                        </div>
+                    )}
                 </div>
             </main>
         </div>
